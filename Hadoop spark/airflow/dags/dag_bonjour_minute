@@ -1,0 +1,30 @@
+from datetime import datetime, timedelta
+from airflow import DAG
+from airflow.operators.python import PythonOperator
+
+# Fonction qui sera exécutée
+def dire_bonjour():
+    print("Bonjour !")
+
+# Définition du DAG
+default_args = {
+    'owner': 'airflow',
+    'retries': 1,
+    'retry_delay': timedelta(seconds=10),
+}
+
+with DAG(
+    dag_id='dag_bonjour_minute',
+    default_args=default_args,
+    description='DAG qui dit Bonjour chaque minute',
+    schedule_interval='*/1 * * * *',  # Chaque minute
+    start_date=datetime(2025, 6, 2),    catchup=False,
+    tags=['exemple']
+) as dag:
+
+    tache_dire_bonjour = PythonOperator(
+        task_id='dire_bonjour',
+        python_callable=dire_bonjour
+    )
+
+    tache_dire_bonjour()
